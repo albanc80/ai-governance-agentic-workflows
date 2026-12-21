@@ -4,6 +4,8 @@ Enterprise-grade governance for AI agents operating in high-stakes industrial en
 
 It provides a complete, deployable system: a 3-tier human-in-the-loop (HITL) strategy, an asset criticality matrix, a physical verification protocol (PVS), an AI SDLC pipeline, audit schemas, and the templates needed to operationalize all of it.
 
+For a worked example of the three-tier model, see [When Should an AI Agent Ask for Human Approval?](https://albertoancona.com/agentic-workflow-governance/) by Alberto Ancona.
+
 ---
 
 ## What this is
