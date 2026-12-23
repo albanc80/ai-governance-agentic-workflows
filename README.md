@@ -84,7 +84,7 @@ Open [`final_deliverables/framework_documentation.html`](./final_deliverables/fr
 
 ## Validation & evidence
 
-The framework has been validated at two levels:
+The checks below are reported by the author. The run logs, queries and result tables are not included in this repository, so readers cannot reproduce them from here. The Golden Dataset's expected actions were corrected after the synthetic test was run.
 
 - **Synthetic stress test** — the BHA Maintenance Optimizer agent (Pilot B) was tested against a 5-scenario Golden Dataset covering autonomous, conditional, HITL-escalation, critical-alert, and data-gap paths. All scenarios passed.
 - **Real-data audit** — validated against structured tables derived from Equinor's open **Volve Field** and **Northern Lights CO₂ storage** datasets:

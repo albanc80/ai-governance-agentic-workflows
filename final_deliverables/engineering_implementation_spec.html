@@ -48,14 +48,22 @@
                 <p>The Proxy must execute the following check for every tool call:</p>
                 <pre>
 function evaluate_governance(action, context) {
-    const assetClass = get_asset_class(context.asset_id);
-    const isForbidden = check_forbidden_list(action, assetClass);
-    
-    if (isForbidden) return { status: "DENIED", reason: "Action prohibited for this asset class" };
+    // From the Tool Registry. Reads and alerts to humans are INFORMATIONAL; a write takes the class of its asset.
+    // Returns undefined if the action is not registered or the asset is not classified.
+    const actionClass = get_action_class(action, context.asset_id);
+    // Fail closed: anything unregistered or unclassified is denied.
+    if (!["INFORMATIONAL", "OPERATIONAL", "CRITICAL"].includes(actionClass)) {
+        return { status: "DENIED", reason: "Action or asset is not classified" };
+    }
+
+    const isForbidden = check_forbidden_list(action, actionClass);
+    if (isForbidden) return { status: "DENIED", reason: "Action is forbidden" };
     
     const confidence = context.model_confidence;
-    if (assetClass === "CRITICAL") return { status: "PENDING", requirement: "TIER_3_PVS" };
-    if (assetClass === "OPERATIONAL" && confidence < 0.90) return { status: "PENDING", requirement: "TIER_2_HITL" };
+    if (actionClass === "CRITICAL") return { status: "PENDING", requirement: "TIER_3_PVS" };
+    // A missing or out-of-range confidence counts as low confidence.
+    const confident = Number.isFinite(confidence) &amp;&amp; confidence >= 0.90 &amp;&amp; confidence &lt;= 1;
+    if (actionClass === "OPERATIONAL" &amp;&amp; !confident) return { status: "PENDING", requirement: "TIER_2_HITL" };
     
     return { status: "APPROVED", requirement: "NONE" };
 }
@@ -101,25 +109,40 @@ STATE: PROPOSED $\rightarrow$ (Trigger PVS) $\rightarrow$ STATE: AWAITING_VERIFI
             <h2>4. Audit Logging & Forensics</h2>
             <p>Logs must be immutable and compatible with WORM (Write Once Read Many) storage.</p>
             
-            <h3>4.1 JSON Audit Schema</h3>
+            <h3>4.1 JSON Audit Log Example</h3>
+            <p>The normative schema is <code>enterprise-framework/templates/audit-log-schema.md</code>. This example conforms to it.</p>
             <pre>
 {
-  "session_id": "uuid",
-  "timestamp": "iso8601",
+  "metadata": {
+    "session_id": "sess-001",
+    "agent_id": "AGENT-0001",
+    "asset_class": "Critical",
+    "timestamp": "2026-01-01T12:00:00Z"
+  },
   "trace": [
     {
       "step": 1,
       "thought": "Analyzing torque spikes...",
       "action": "read_pressure_sensor",
-      "result": "450psi",
+      "action_class": "Informational",
+      "status": "executed",
+      "tool_output": "450psi",
       "confidence": 0.98,
-      "approval": { "tier": "1", "id": "system" }
+      "hitl_approval": { "tier": "1" }
     },
     {
       "step": 2,
       "thought": "Pressure exceeds threshold. Proposing valve closure.",
       "action": "close_valve_V102",
-      "approval": { "tier": "3", "id": "eng_042", "pvs_id": "sig_882" }
+      "action_class": "Critical",
+      "status": "executed",
+      "tool_output": "V102 closed",
+      "hitl_approval": {
+        "tier": "3",
+        "approver_id": "eng_042",
+        "approval_timestamp": "2026-01-01T12:05:00Z",
+        "pvs_signature_id": "sig_882"
+      }
     }
   ]
 }
