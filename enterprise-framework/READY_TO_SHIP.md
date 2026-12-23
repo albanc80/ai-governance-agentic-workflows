@@ -3,7 +3,7 @@
 **Project:** Enterprise AI Governance for Agentic Workflows (Energy & O&G)
 **Completion Date:** 2026-07-04
 **Approval:** User Signed-off on all `[REVIEW]` points.
-**Revised since approval:** audit log schema, golden dataset actions and proxy logic. These revisions await owner approval.
+**Revisions approved by owner:** audit log schema, golden dataset actions and proxy logic (2026-12-22).
 
 ## Status
 The framework documents are complete and approved by the project owner. This is not a third-party certification, and it does not clear any agent for production: each agent must still pass the 4-Gate Deployment Playbook. The framework adheres to the "Zero-Trust for High-Impact" philosophy, integrating:
